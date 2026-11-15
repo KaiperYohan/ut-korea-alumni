@@ -6,6 +6,7 @@ import { useSession } from 'next-auth/react'
 import { useT, useLanguage } from './components/LanguageProvider'
 import BirthdayArt from './components/BirthdayArt'
 import NewsThumb from './components/NewsThumb'
+import NextUp from './components/NextUp'
 
 // Hero slides. Each has WebP copies in /public/hero at several widths so a phone
 // downloads a ~100 KB file instead of the 2560px JPEG (~900 KB); `src` stays the
@@ -225,6 +226,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* The signed-in member's own to-do list; renders nothing when logged out. */}
+      <NextUp />
 
       {/* Upcoming Events Preview */}
       <section className="max-w-7xl mx-auto px-5 md:px-8 py-20 md:py-28">
