@@ -368,6 +368,11 @@ export async function GET(request) {
     await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS time_tba BOOLEAN DEFAULT false`
     await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS location_tba BOOLEAN DEFAULT false`
     await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS attendee_override INTEGER`
+    // Guests a member may bring along on one RSVP (0 = members only), and the
+    // guests each RSVP brings. Headcount is attending RSVPs plus their guests.
+    await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS max_guests INTEGER NOT NULL DEFAULT 5`
+    await sql`ALTER TABLE event_rsvps ADD COLUMN IF NOT EXISTS guest_count INTEGER NOT NULL DEFAULT 0`
+    await sql`ALTER TABLE event_rsvps ADD COLUMN IF NOT EXISTS guest_names VARCHAR(300)`
     // Convert event_date/end_date to TEXT so the exact entered value is preserved (no timezone shifting)
     // Only convert if columns are still timestamp type (idempotent)
     await sql`

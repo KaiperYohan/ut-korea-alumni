@@ -55,7 +55,7 @@ export default function AdminPage() {
   const [recordingId, setRecordingId] = useState(null)
 
   // Event form state
-  const [eventForm, setEventForm] = useState({ title: '', titleKo: '', description: '', descriptionKo: '', eventDate: '', location: '', locationKo: '', maxAttendees: '', externalUrl: '', timeTba: false, locationTba: false, attendeeOverride: '' })
+  const [eventForm, setEventForm] = useState({ title: '', titleKo: '', description: '', descriptionKo: '', eventDate: '', location: '', locationKo: '', maxAttendees: '', externalUrl: '', timeTba: false, locationTba: false, attendeeOverride: '', maxGuests: '' })
   const [eventImageUrls, setEventImageUrls] = useState([])
   const [editingEvent, setEditingEvent] = useState(null)
   const [uploadingEventImage, setUploadingEventImage] = useState(false)
@@ -269,7 +269,7 @@ ${next.description}`)) return
       alert(data.error || 'Failed to save event')
       return
     }
-    setEventForm({ title: '', titleKo: '', description: '', descriptionKo: '', eventDate: '', location: '', locationKo: '', maxAttendees: '', externalUrl: '', timeTba: false, locationTba: false, attendeeOverride: '' })
+    setEventForm({ title: '', titleKo: '', description: '', descriptionKo: '', eventDate: '', location: '', locationKo: '', maxAttendees: '', externalUrl: '', timeTba: false, locationTba: false, attendeeOverride: '', maxGuests: '' })
     setEventImageUrls([])
     setEditingEvent(null)
     fetchAll()
@@ -283,6 +283,7 @@ ${next.description}`)) return
       externalUrl: event.external_url || '',
       timeTba: event.time_tba || false, locationTba: event.location_tba || false,
       attendeeOverride: event.attendee_override || '',
+      maxGuests: event.max_guests ?? '',
     })
     setEventImageUrls((() => { try { const p = JSON.parse(event.image_url); return Array.isArray(p) ? p : event.image_url ? [event.image_url] : [] } catch { return event.image_url ? [event.image_url] : [] } })())
     setTimeout(() => document.getElementById('event-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
@@ -1060,7 +1061,13 @@ ${next.description}`)) return
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-charcoal mb-1">Max Attendees</label>
-                  <input type="number" value={eventForm.maxAttendees} onChange={e => setEventForm(p => ({ ...p, maxAttendees: e.target.value }))} className={inputClass} />
+                  <input type="number" value={eventForm.maxAttendees} onChange={e => setEventForm(p => ({ ...p, maxAttendees: e.target.value }))} className={inputClass} placeholder="No limit" />
+                  <p className="text-[0.7rem] text-charcoal-light mt-1">Counts members and their guests. RSVPs stop when it is reached.</p>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-charcoal mb-1">Max Guests per Member</label>
+                  <input type="number" min="0" max="20" value={eventForm.maxGuests} onChange={e => setEventForm(p => ({ ...p, maxGuests: e.target.value }))} className={inputClass} placeholder="5" />
+                  <p className="text-[0.7rem] text-charcoal-light mt-1">0 = members only, no guests. Empty = 5.</p>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-charcoal mb-1">Attendee Count Override</label>
@@ -1121,7 +1128,7 @@ ${next.description}`)) return
               <div className="flex gap-3">
                 <button type="submit" className="btn-primary text-sm">{editingEvent ? 'Update' : 'Create'} Event</button>
                 {editingEvent && (
-                  <button type="button" onClick={() => { setEditingEvent(null); setEventImageUrls([]); setEventForm({ title: '', titleKo: '', description: '', descriptionKo: '', eventDate: '', location: '', locationKo: '', maxAttendees: '', externalUrl: '', timeTba: false, locationTba: false, attendeeOverride: '' }) }} className="btn-secondary text-sm">Cancel</button>
+                  <button type="button" onClick={() => { setEditingEvent(null); setEventImageUrls([]); setEventForm({ title: '', titleKo: '', description: '', descriptionKo: '', eventDate: '', location: '', locationKo: '', maxAttendees: '', externalUrl: '', timeTba: false, locationTba: false, attendeeOverride: '', maxGuests: '' }) }} className="btn-secondary text-sm">Cancel</button>
                 )}
               </div>
             </form>
@@ -1134,7 +1141,7 @@ ${next.description}`)) return
                     <h4 className="font-semibold text-charcoal text-sm">{event.title}</h4>
                     {event.title_ko && <p className="text-xs text-charcoal-light">{event.title_ko}</p>}
                     <p className="text-xs text-charcoal-light mt-0.5">
-                      {new Date(event.event_date).toLocaleDateString()} · {event.location || 'No location'} · {event.attendee_count || 0} RSVPs
+                      {new Date(event.event_date).toLocaleDateString()} · {event.location || 'No location'} · {event.attendee_count || 0} attending{event.guest_total ? ` (incl. ${event.guest_total} guests)` : ''}
                     </p>
                   </div>
                   <div className="flex gap-2 shrink-0">

@@ -1,13 +1,15 @@
 import { sql } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { cleanMaxGuests } from '@/lib/eventGuests'
 
 export async function GET(request, { params }) {
   const { id } = await params
 
   const { rows: events } = await sql`
     SELECT e.*, m.name as creator_name,
-      COALESCE(e.attendee_override, (SELECT COUNT(*) FROM event_rsvps WHERE event_id = e.id AND status = 'attending')::int) as attendee_count
+      COALESCE(e.attendee_override, (SELECT COALESCE(SUM(1 + guest_count), 0) FROM event_rsvps WHERE event_id = e.id AND status = 'attending')::int) as attendee_count,
+      (SELECT COALESCE(SUM(guest_count), 0) FROM event_rsvps WHERE event_id = e.id AND status = 'attending')::int as guest_total
     FROM events e
     LEFT JOIN members m ON e.created_by = m.id
     WHERE e.id = ${parseInt(id)}
@@ -17,16 +19,23 @@ export async function GET(request, { params }) {
     return Response.json({ error: 'Event not found' }, { status: 404 })
   }
 
-  // Get RSVPs
-  const { rows: rsvps } = await sql`
-    SELECT er.*, m.name, m.name_ko
+  const { rows } = await sql`
+    SELECT er.id, er.event_id, er.member_id, er.status, er.guest_count, er.guest_names, er.created_at,
+           m.name, m.name_ko
     FROM event_rsvps er
     JOIN members m ON er.member_id = m.id
     WHERE er.event_id = ${parseInt(id)}
     ORDER BY er.created_at DESC
   `
 
-  return Response.json({ event: events[0], rsvps })
+  // Guest names are for the organisers and the member who wrote them; everyone
+  // else sees only how many guests each person is bringing.
+  const session = await getServerSession(authOptions)
+  const canManage = Boolean(session?.user?.isAdmin || (session && String(events[0].created_by) === String(session.user.id)))
+  const me = session?.user?.id ? String(session.user.id) : null
+  const rsvps = rows.map(r => (canManage || String(r.member_id) === me ? r : { ...r, guest_names: null }))
+
+  return Response.json({ event: events[0], rsvps, canManage })
 }
 
 export async function PUT(request, { params }) {
@@ -49,7 +58,7 @@ export async function PUT(request, { params }) {
   }
 
   const body = await request.json()
-  const { title, titleKo, description, descriptionKo, eventDate, endDate, location, locationKo, imageUrl, maxAttendees, externalUrl, timeTba, locationTba, attendeeOverride } = body
+  const { title, titleKo, description, descriptionKo, eventDate, endDate, location, locationKo, imageUrl, maxAttendees, externalUrl, timeTba, locationTba, attendeeOverride, maxGuests } = body
 
   const cleanImageUrl = imageUrl && imageUrl !== '[]' ? imageUrl : null
 
@@ -62,7 +71,8 @@ export async function PUT(request, { params }) {
       image_url = ${cleanImageUrl}, max_attendees = ${maxAttendees ? parseInt(maxAttendees) : null},
       external_url = ${externalUrl || null},
       time_tba = ${!!timeTba}, location_tba = ${!!locationTba},
-      attendee_override = ${attendeeOverride ? parseInt(attendeeOverride) : null}
+      attendee_override = ${attendeeOverride ? parseInt(attendeeOverride) : null},
+      max_guests = ${cleanMaxGuests(maxGuests)}
     WHERE id = ${parseInt(id)}
   `
 
