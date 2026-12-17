@@ -4,74 +4,24 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { canWritePost } from '@/lib/permissions'
 import { memberEntitlement } from '@/lib/duesRecord'
+import { loadHomepageNews, loadNews, withoutMemberPhotos } from '@/lib/publicContent'
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url)
   const category = searchParams.get('category') || 'utaka_news'
   const subcategory = searchParams.get('subcategory') || ''
 
-  let result
-  if (searchParams.get('homepage') === '1') {
-    // The homepage shows three cards with at most one birthday post among them.
-    // It used to download every published article (~290 KB, 214 rows, full
-    // text) and pick three in the browser; this does the same selection here and
-    // returns just those three. The newest birthday plus the newest three other
-    // posts always contain the answer, so two small LIMIT queries suffice.
-    const { rows: picked } = await sql`
-      (SELECT n.*, m.name as author_name, m.name_ko as author_name_ko,
-              m.graduation_year as author_graduation_year, m.profile_image_url as author_profile_image_url
-       FROM news n LEFT JOIN members m ON n.author_id = m.id
-       WHERE n.published = true AND n.approval_status = 'approved' AND n.subcategory = 'birthday'
-       ORDER BY n.created_at DESC, n.id DESC LIMIT 1)
-      UNION ALL
-      (SELECT n.*, m.name as author_name, m.name_ko as author_name_ko,
-              m.graduation_year as author_graduation_year, m.profile_image_url as author_profile_image_url
-       FROM news n LEFT JOIN members m ON n.author_id = m.id
-       WHERE n.published = true AND n.approval_status = 'approved' AND n.subcategory IS DISTINCT FROM 'birthday'
-       ORDER BY n.created_at DESC, n.id DESC LIMIT 3)
-      ORDER BY created_at DESC, id DESC
-      LIMIT 3
-    `
-    result = { rows: picked }
-  } else if (subcategory) {
-    result = await sql`
-      SELECT n.*, m.name as author_name, m.name_ko as author_name_ko,
-             m.graduation_year as author_graduation_year, m.profile_image_url as author_profile_image_url
-      FROM news n
-      LEFT JOIN members m ON n.author_id = m.id
-      WHERE n.published = true AND n.approval_status = 'approved'
-        AND n.category = ${category} AND n.subcategory = ${subcategory}
-      ORDER BY n.created_at DESC, n.id DESC
-    `
-  } else if (category === 'all') {
-    result = await sql`
-      SELECT n.*, m.name as author_name, m.name_ko as author_name_ko,
-             m.graduation_year as author_graduation_year, m.profile_image_url as author_profile_image_url
-      FROM news n
-      LEFT JOIN members m ON n.author_id = m.id
-      WHERE n.published = true AND n.approval_status = 'approved'
-      ORDER BY n.created_at DESC, n.id DESC
-    `
-  } else {
-    result = await sql`
-      SELECT n.*, m.name as author_name, m.name_ko as author_name_ko,
-             m.graduation_year as author_graduation_year, m.profile_image_url as author_profile_image_url
-      FROM news n
-      LEFT JOIN members m ON n.author_id = m.id
-      WHERE n.published = true AND n.approval_status = 'approved'
-        AND n.category = ${category}
-      ORDER BY n.created_at DESC, n.id DESC
-    `
-  }
+  // The queries live in lib/publicContent.js, shared with the pages that render
+  // these lists on the server. ?homepage=1 returns the homepage's three cards.
+  const rows = searchParams.get('homepage') === '1'
+    ? await loadHomepageNews()
+    : await loadNews(category, subcategory)
 
-  // The author's profile photo illustrates birthday posts, where the author is the
-  // birthday member. Those photos were shared in the members-only directory, and
-  // this endpoint is public, so they only go to signed-in viewers; everyone else
-  // gets the illustrated birthday card instead.
+  // Birthday posts are illustrated with the author's profile photo, which was
+  // shared in the members-only directory; this endpoint is public, so the photo
+  // only goes to signed-in viewers.
   const session = await getServerSession(authOptions)
-  const articles = session
-    ? result.rows
-    : result.rows.map(({ author_profile_image_url, ...rest }) => rest)
+  const articles = session ? rows : withoutMemberPhotos(rows)
 
   return Response.json({ articles })
 }
