@@ -12,11 +12,11 @@ import NextUp from './components/NextUp'
 // downloads a ~100 KB file instead of the 2560px JPEG (~900 KB); `src` stays the
 // JPEG as a fallback. Regenerate the WebP set whenever a slide image changes.
 const HERO_IMAGES = [
-  { src: '/grand reunion.jpg', slug: 'grand-reunion', widths: [640, 1080, 1600, 2560] },
+  { src: '/grand-reunion.jpg', slug: 'grand-reunion', widths: [640, 1080, 1600, 2560] },
   { src: '/home2.jpg', slug: 'golf', widths: [640, 1080, 1600, 2560] },
   { src: '/home3.jpeg', slug: 'running', widths: [640, 1080, 1600, 2560] },
   { src: '/home4.jpg', slug: 'holdem', widths: [640, 1080, 1600, 2560] },
-  { src: '/home 5.jpg', slug: 'home5', widths: [640, 1080, 1280] },
+  { src: '/home5.jpg', slug: 'home5', widths: [640, 1080, 1280] },
 ]
 // The hero fills the viewport width; the browser multiplies by pixel density.
 const HERO_SIZES = '100vw'
