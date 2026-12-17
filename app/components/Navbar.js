@@ -132,12 +132,15 @@ export default function Navbar() {
           {/* Logo */}
           <Link href="/" className={`flex items-center gap-2.5 ${logoColor} transition-colors no-underline`}>
             <img
-              src={scrolled || !isHome ? '/utkorea logo.png' : '/utkorea logo white.png'}
-              alt="UT Korea Alumni"
+              src={scrolled || !isHome ? '/utkorea-logo.png' : '/utkorea-logo-white.png'}
+              alt=""
               className="w-10 h-10 object-contain flex-shrink-0"
             />
+            {/* The two lines are stacked visually; the space keeps them two words for
+                screen readers, search snippets and copy-paste ("UT Austin Korea Alumni",
+                not "UT AustinKorea Alumni"). The logo is decorative next to this text. */}
             <div className="flex flex-col leading-none">
-              <span className="font-display text-lg font-bold tracking-tight">UT Austin</span>
+              <span className="font-display text-lg font-bold tracking-tight">UT Austin</span>{' '}
               <span className="text-[0.65rem] tracking-[0.15em] uppercase opacity-80 font-body">Korea Alumni</span>
             </div>
           </Link>
