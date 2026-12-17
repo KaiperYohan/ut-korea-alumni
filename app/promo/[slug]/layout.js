@@ -4,7 +4,7 @@ import { kstToday } from '@/lib/promotions'
 
 // Link preview for a promotion's page (the page itself is a client component).
 // openGraph and twitter replace the root layout's objects, so shared fields repeat.
-const SITE_IMAGE = { url: '/grand reunion.jpg', width: 1200, height: 630, alt: 'UT Austin Korea Alumni Association' }
+const SITE_IMAGE = { url: '/og-image.jpg', width: 1200, height: 630, alt: 'UT Austin Korea Alumni Association' }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params

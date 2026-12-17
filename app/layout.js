@@ -31,7 +31,7 @@ export const metadata = {
     description: 'Connecting University of Texas at Austin Longhorns in Korea. Join events, network, and stay connected with fellow alumni.',
     images: [
       {
-        url: '/grand reunion.jpg',
+        url: '/og-image.jpg',
         width: 1200,
         height: 630,
         alt: 'UT Austin Korea Alumni Association',
@@ -42,7 +42,7 @@ export const metadata = {
     card: 'summary_large_image',
     title: 'UT Austin Korea Alumni Association',
     description: 'Connecting UT Austin Longhorns in Korea — 텍사스 대학교 오스틴 한국 동문회',
-    images: ['/grand reunion.jpg'],
+    images: ['/og-image.jpg'],
   },
   alternates: {
     canonical: siteUrl,
