@@ -5,7 +5,7 @@ import { eventImages, eventWhen, imageVersion } from '@/lib/eventMeta'
 // the event's own title, date, place and main image instead of the site-wide card.
 // openGraph and twitter replace the root layout's objects rather than merging with
 // them, so the shared fields are repeated.
-const SITE_IMAGE = { url: '/grand reunion.jpg', width: 1200, height: 630, alt: 'UT Austin Korea Alumni Association' }
+const SITE_IMAGE = { url: '/og-image.jpg', width: 1200, height: 630, alt: 'UT Austin Korea Alumni Association' }
 
 export async function generateMetadata({ params }) {
   const { id } = await params
