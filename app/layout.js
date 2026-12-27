@@ -25,7 +25,6 @@ export const metadata = {
     type: 'website',
     locale: 'ko_KR',
     alternateLocale: 'en_US',
-    url: siteUrl,
     siteName: 'UT Austin Korea Alumni Association',
     title: 'UT Austin Korea Alumni Association | 텍사스 대학교 오스틴 한국 동문회',
     description: 'Connecting University of Texas at Austin Longhorns in Korea. Join events, network, and stay connected with fellow alumni.',
@@ -44,9 +43,9 @@ export const metadata = {
     description: 'Connecting UT Austin Longhorns in Korea — 텍사스 대학교 오스틴 한국 동문회',
     images: ['/og-image.jpg'],
   },
-  alternates: {
-    canonical: siteUrl,
-  },
+  // No canonical or og:url here: a value set at the root is inherited by every
+  // page that does not set its own, which told search engines that each of those
+  // pages was the home page. Each page sets its own address instead.
   robots: {
     index: true,
     follow: true,
