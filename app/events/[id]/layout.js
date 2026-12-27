@@ -22,7 +22,7 @@ export async function generateMetadata({ params }) {
     console.error('Event metadata query failed:', error.message)
     return {}
   }
-  if (!event) return {}
+  if (!event) return { robots: { index: false } }
 
   const title = event.title_ko && event.title && event.title_ko !== event.title
     ? `${event.title_ko} · ${event.title}`
